@@ -1,0 +1,11 @@
+!certificates/.gitkeep
+.apc/
+*.crt
+*.key
+apc.json
+apex*/
+certificates/*
+downloads/
+logs/
+services/db/config.sql
+services/ords/
