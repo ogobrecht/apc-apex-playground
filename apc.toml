@@ -18,7 +18,7 @@ environment = [
 volumes = [
     "apex-playground-db-data:/opt/oracle/oradata",
     ".:/workdir",
-    "./services/db/scripts:/opt/oracle/scripts" ]
+    "./services/db/startup:/opt/oracle/scripts/startup" ]
 image = "container-registry.oracle.com/database/free:latest"
 
 # Oracle REST Data Services (ORDS): https://www.oracle.com/database/technologies/appdev/rest.html
@@ -76,6 +76,7 @@ extract_to = "apex-latest"
 [downloads.roots]
 source = "https://ccadb.my.salesforce-sites.com/mozilla/IncludedRootsPEMTxt?TrustBitsInclude=Websites"
 target = "certificates/trusted-root-certificates.txt"
+fetch_always = true
 
 [certificates.ords]
 san = [ "localhost", "ords.localhost" ]

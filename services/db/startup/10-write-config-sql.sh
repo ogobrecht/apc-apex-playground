@@ -2,7 +2,7 @@
 
 (
   set -e
-  config_file=/opt/oracle/scripts/config.sql
+  config_file=/workdir/services/db/config.sql
   tmp_file=$(mktemp "${config_file}.XXXXXX")
   trap 'rm -f "$tmp_file"' 0
 

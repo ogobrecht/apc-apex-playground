@@ -1,10 +1,10 @@
-!certificates/.gitkeep
 .apc/
+.DS_Store
 *.crt
 *.key
 apc.json
 apex*/
-certificates/*
+certificates/
 downloads/
 logs/
 services/db/config.sql
