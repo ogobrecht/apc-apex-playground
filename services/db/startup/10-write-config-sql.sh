@@ -6,7 +6,7 @@
   tmp_file=$(mktemp "${config_file}.XXXXXX")
   trap 'rm -f "$tmp_file"' 0
 
-  python3 - /workdir/apc.json >"$tmp_file" <<'PY'
+  python3 - /workdir/.apc/config.json >"$tmp_file" <<'PY'
 import json
 import re
 import sys
