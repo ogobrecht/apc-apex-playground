@@ -14,7 +14,7 @@ whenever oserror  exit 1
 @/workdir/services/db/config.sql
 
 prompt
-prompt ~~~~~~ APEX POST INSTALL INSTANCE SETUP ~~~~~~
+prompt ~~~ START: APEX POST INSTALL INSTANCE SETUP ~~~
 
 prompt
 prompt ~~~ SET SESSION TO CONTAINER FREEPDB1 ~~~
@@ -182,13 +182,18 @@ begin
         execute immediate 'create user playground identified by "' ||
                           replace(l_apex_pwd, '"', '""') ||
                           '" default tablespace sysaux';
-        execute immediate 'grant '               ||
-                          'connect'              || ',' ||
-                          'resource'             || ',' ||
-                          'alter session'        || ',' ||
-                          'create dimension'     || ',' ||
-                          'create job'           || ',' ||
-                          'unlimited tablespace' ||
+        execute immediate 'grant '                   ||
+                          'connect'                  || ',' ||
+                          'resource'                 || ',' ||
+                          'alter session'            || ',' ||
+                          'create dimension'         || ',' ||
+                          'create job'               || ',' ||
+                          'create procedure'         || ',' ||
+                          'create sequence'          || ',' ||
+                          'create table'             || ',' ||
+                          'create trigger'           || ',' ||
+                          'create view'              || ',' ||
+                          'unlimited tablespace'     ||
                           ' to playground';
 
         -- Grant MLE privs, if available.
@@ -280,7 +285,7 @@ end;
 sho err
 
 prompt
-prompt ~~~~~~ DONE: APEX POST INSTALL INSTANCE SETUP ~~~~~~
+prompt ~~~ DONE: APEX POST INSTALL INSTANCE SETUP ~~~
 prompt
 prompt Instance URL: https://localhost:8443/ords/
 prompt
