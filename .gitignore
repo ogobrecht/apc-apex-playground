@@ -1,5 +1,4 @@
 .apc/
-.apc/
 .DS_Store
 *.crt
 *.key
