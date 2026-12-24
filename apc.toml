@@ -79,7 +79,8 @@ source = "https://download.oracle.com/otn_software/apex/apex-latest.zip"
 target = "downloads/apex-latest.zip"
 extract_to = "apex-latest"
 
-# Root certificates in Mozilla’s root store with the websites (TLS/SSL) trust bit enabled. Common CA Database: https://www.ccadb.org/resources[downloads.roots]
+# Root certificates in Mozilla’s root store with the websites (TLS/SSL) trust bit enabled.
+# Common CA Database: https://www.ccadb.org/resources[downloads.roots]
 [downloads.roots]
 source = "https://ccadb.my.salesforce-sites.com/mozilla/IncludedRootsPEMTxt?TrustBitsInclude=Websites"
 target = "certificates/trusted-root-certificates.txt"
@@ -97,9 +98,12 @@ cert_path = "services/dex/tls.crt"
 key_path = "services/dex/tls.key"
 
 [commands.sql]
-command = [ "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}" ]
+command = [
+    "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}" ]
 client = "sqlcl"
 
 [commands.sqlplus]
-command = ["sqlplus", "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}"]
+command = [
+    "sqlplus",
+    "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}"]
 service = "db"
