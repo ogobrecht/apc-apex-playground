@@ -11,14 +11,17 @@ name = "apex-playground"
 [services.db]
 ports = [ "1521:1521" ]
 environment = [
-    "ORACLE_PWD=oracle",
-    "APEX_PROXY=",
     "APEX_NO_PROXY_DOMAINS=",
-    "APEX_WALLET_PWD=oracle-apex-wallet" ]
+    "APEX_PROXY=",
+    "APEX_PWD=apex",
+    "APEX_WALLET_PWD=oracle-apex-wallet",
+    "ORACLE_PWD=oracle",
+    "USER_NAME=playground",
+    "USER_PWD=apex" ]
 volumes = [
     "apex-playground-db-data:/opt/oracle/oradata",
-    ".:/workdir",
-    "./services/db/startup:/opt/oracle/scripts/startup" ]
+    "./services/db/startup:/opt/oracle/scripts/startup",
+    ".:/pod" ]
 image = "container-registry.oracle.com/database/free:latest"
 
 # Oracle REST Data Services (ORDS): https://www.oracle.com/database/technologies/appdev/rest.html
@@ -26,14 +29,14 @@ image = "container-registry.oracle.com/database/free:latest"
 [services.ords]
 ports = [ "8080:8080", "8443:8443" ]
 environment = [
+    "APEX_PWD={{env.db.APEX_PWD}}",
     "DBHOST=localhost",
     "DBPORT=1521",
     "DBSERVICENAME=freepdb1",
-    "ORACLE_PWD=oracle",
-    "ORACLE_USER_PWD=oracle",
-    "APEX_PWD=apex",
     "DEBUG=false",
-    "FORCE_SECURE=true" ]
+    "FORCE_SECURE=true",
+    "ORACLE_PWD={{env.db.ORACLE_PWD}}",
+    "ORACLE_USER_PWD={{env.db.ORACLE_PWD}}" ]
 volumes = [
     "./services/ords:/etc/ords/config",
     "./apex-latest/apex:/opt/oracle/apex" ]
@@ -62,8 +65,12 @@ image = "ghcr.io/dexidp/dex:latest"
 command = [ "dex", "serve", "/dex/config.yaml" ]
 
 # Oracle SQLcl: https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/
+# Files mounted in /opt/oracle/sql_scripts/ are directly available in SQLcl.
+# Example: {{cwd}}/test.sql can be called with @test.sql in SQLcl
 [clients.sqlcl]
-volumes = [ ".:/workdir" ]
+volumes = [
+    "{{cwd}}:/opt/oracle/sql_scripts/",
+    ".:/pod" ]
 image = "container-registry.oracle.com/database/sqlcl:latest"
 
 # Oracle APEX: https://www.oracle.com/tools/downloads/apex-downloads/
@@ -90,9 +97,9 @@ cert_path = "services/dex/tls.crt"
 key_path = "services/dex/tls.key"
 
 [commands.sql]
-command = ["sql", "-S"]
+command = [ "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}" ]
 client = "sqlcl"
 
 [commands.sqlplus]
-command = ["sqlplus", "-S"]
+command = ["sqlplus", "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}"]
 service = "db"

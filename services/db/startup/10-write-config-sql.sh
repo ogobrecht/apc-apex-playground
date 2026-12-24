@@ -2,14 +2,17 @@
 
 (
   set -e
-  config_file=/workdir/services/db/config.sql
+  config_json=/pod/.apc/config.json
+  config_file=/pod/services/db/config.sql
   tmp_file=$(mktemp "${config_file}.XXXXXX")
   trap 'rm -f "$tmp_file"' 0
 
-  python3 - /workdir/.apc/config.json >"$tmp_file" <<'PY'
+  python3 - "$config_json" >"$tmp_file" <<'PY'
 import json
 import re
 import sys
+
+config_json = sys.argv[1]
 
 def define(name, value):
     if re.search(r"[\x00-\x1f\x7f]", value):
@@ -18,18 +21,18 @@ def define(name, value):
     print(f'define {name}="{quoted}"')
 
 try:
-    with open(sys.argv[1], encoding="utf-8") as source:
+    with open(config_json, encoding="utf-8") as source:
         project = json.load(source)
 
     services = project["services"]
+    environment = project["env"]
     definitions = {}
-    # Read the database last so its value wins when both services define a key.
     for service in ("ords", "db"):
-        for entry in services[service].get("environment", []):
-            name, separator, value = entry.partition("=")
-            if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
-                raise ValueError(f"services.{service}.environment requires NAME=value entries")
-            definitions[name.upper()] = (name, value)
+        for name, value in environment[service].items():
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or not isinstance(value, str):
+                raise ValueError(f"env.{service} requires SQL*Plus variable names and string values")
+            sql_name = f"{service.upper()}_{name}"
+            definitions[sql_name.upper()] = (sql_name, value)
     definitions["ACTIVE_SERVICES"] = ("ACTIVE_SERVICES", ",".join(services))
     definitions["POD_NAME"] = ("POD_NAME", project["pod"]["name"])
 
@@ -38,7 +41,7 @@ try:
         define(*definitions[key])
     print("set define '&'")
 except (OSError, KeyError, TypeError, AttributeError, ValueError):
-    sys.exit("ERROR: Cannot generate config.sql from /workdir/apc.json. Check the pod name and service environment entries.")
+    sys.exit(f"ERROR: Cannot generate config.sql from {config_json}. Check the pod name and env entries for ords and db.")
 PY
 
   mv -f "$tmp_file" "$config_file"

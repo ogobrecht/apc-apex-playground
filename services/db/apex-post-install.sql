@@ -75,11 +75,11 @@ begin
     end loop;
 
     -- Build banner label from the generated pod name.
-    l_banner_label     := upper(replace(replace(coalesce('&POD_NAME', 'apex-playground'), '-', ' '), '_', ' '));
+    l_banner_label     := upper(replace(replace('&POD_NAME', '-', ' '), '_', ' '));
 
-    l_proxy            := nullif('&APEX_PROXY', '');
-    l_no_proxy_domains := nullif('&APEX_NO_PROXY_DOMAINS', '');
-    l_wallet_pwd       := nullif('&APEX_WALLET_PWD', '');
+    l_proxy            := nullif('&DB_APEX_PROXY', '');
+    l_no_proxy_domains := nullif('&DB_APEX_NO_PROXY_DOMAINS', '');
+    l_wallet_pwd       := nullif('&DB_APEX_WALLET_PWD', '');
 
     -- Setup instance
     apex_instance_admin.set_parameter (
@@ -150,7 +150,7 @@ prompt ~~~ SETUP APEX INSTANCE ADMIN ~~~
 declare
     l_apex_pwd varchar2(255);
 begin
-    l_apex_pwd := nullif('&APEX_PWD', '');
+    l_apex_pwd := nullif('&DB_APEX_PWD', '');
     if l_apex_pwd is null then
         raise_application_error(-20000, 'APEX_PWD is required in services.db.environment');
     end if;
@@ -168,7 +168,7 @@ declare
     l_count pls_integer;
     l_apex_pwd varchar2(255);
 begin
-    l_apex_pwd := nullif('&APEX_PWD', '');
+    l_apex_pwd := nullif('&DB_APEX_PWD', '');
     if l_apex_pwd is null then
         raise_application_error(-20000, 'APEX_PWD is required in services.db.environment');
     end if;

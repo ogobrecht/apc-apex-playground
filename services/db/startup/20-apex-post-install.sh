@@ -1,7 +1,7 @@
 #!/bin/sh
 
 (
-  sql_file=/workdir/services/db/apex-post-install.sql
+  sql_file=/pod/services/db/apex-post-install.sql
 
   until sqlplus -s / as sysdba <<'SQL' | tr -d '\r' | grep -qx 'VALID'
 set pages 0 feedback off heading off verify off echo off trimspool on
