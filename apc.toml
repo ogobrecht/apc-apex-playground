@@ -151,6 +151,7 @@ Open Oracle SQL*Plus as the user playground
 
 This command runs in the database container.
 You have no access to files in your current host working directory.
+If you need this, then use SQLcl with the command `apc sql`
 
 Files from the pod config directory are accessible under /pod
 Example: apc sql @/pod/services/db/config.sql
@@ -172,6 +173,7 @@ A connection string is not needed.
 
 This command runs in the database container.
 You have no access to files in your current host working directory.
+If you need this, then use SQLcl with the command `apc sql-sys`
 
 Files from the pod config directory are accessible under /pod
 Example: apc sql @/pod/services/db/config.sql
