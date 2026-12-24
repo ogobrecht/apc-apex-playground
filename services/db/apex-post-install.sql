@@ -11,7 +11,7 @@ col apex_schema_version for a20
 whenever sqlerror exit 1
 whenever oserror  exit 1
 
-@/workdir/services/db/config.sql
+@/pod/services/db/config.sql
 
 prompt
 prompt ~~~ START: APEX POST INSTALL INSTANCE SETUP ~~~
