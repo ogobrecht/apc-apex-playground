@@ -97,13 +97,48 @@ san = [ "localhost", "dex.localhost" ]
 cert_path = "services/dex/tls.crt"
 key_path = "services/dex/tls.key"
 
-[commands.sql]
+[[commands]]
+name = "sql"
 command = [
     "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}" ]
 client = "sqlcl"
+description = """
+Open Oracle SQLcl as the user {{env.db.USER_NAME}}
 
-[commands.sqlplus]
+A connection string is not needed.
+"""
+
+[[commands]]
+name = "sql-sys"
+command = [
+    "sys/{{env.db.ORACLE_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}", "as", "sysdba" ]
+client = "sqlcl"
+description = """
+Open Oracle SQLcl as the user sys
+
+A connection string is not needed.
+"""
+
+[[commands]]
+name = "sqlplus"
 command = [
     "sqlplus",
     "{{env.db.USER_NAME}}/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}"]
 service = "db"
+description = """
+Open Oracle SQL*Plus as the user playground
+
+A connection string is not needed.
+"""
+
+[[commands]]
+name = "sqlplus-sys"
+command = [
+    "sqlplus",
+    "sys/{{env.db.USER_PWD}}@//{{env.ords.DBHOST}}:{{env.ords.DBPORT}}/{{env.ords.DBSERVICENAME}}", "as", "sysdba"]
+service = "db"
+description = """
+Open Oracle SQL*Plus as the user sys
+
+A connection string is not needed.
+"""
