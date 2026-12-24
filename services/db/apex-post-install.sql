@@ -1,5 +1,5 @@
 set define '&' escchar @
-set feedback on verify off
+set feedback on termout on verify off
 set serveroutput on size unlimited format wrapped
 set trimout on trimspool on
 set pages 40 lines 200
