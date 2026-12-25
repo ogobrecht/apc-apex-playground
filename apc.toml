@@ -114,7 +114,7 @@ You can call files under your current host working directory as expected.
 Example shell: apc sql @path/to/file.sql
 Example interactive: SQL> @file.sql
 
-Files from the pod config directory are accessible under /pod
+Files from the pod config directory are accessible under /pod.
 Example: apc sql @/pod/services/db/config.sql
 """
 
@@ -135,7 +135,7 @@ You can call files under your current host working directory as expected.
 Example shell: apc sql @path/to/file.sql
 Example interactive: SQL> @file.sql
 
-Files from the pod config directory are accessible under /pod
+Files from the pod config directory are accessible under /pod.
 Example: apc sql @/pod/services/db/config.sql
 """
 
@@ -153,8 +153,8 @@ This command runs in the database container.
 You have no access to files in your current host working directory.
 If you need this, then use SQLcl with the command `apc sql`
 
-Files from the pod config directory are accessible under /pod
-Example: apc sql @/pod/services/db/config.sql
+Files from the pod config directory are accessible under /pod.
+Example: apc sqlplus @/pod/services/db/config.sql
 """
 
 [[commands]]
@@ -175,6 +175,6 @@ This command runs in the database container.
 You have no access to files in your current host working directory.
 If you need this, then use SQLcl with the command `apc sql-sys`
 
-Files from the pod config directory are accessible under /pod
-Example: apc sql @/pod/services/db/config.sql
+Files from the pod config directory are accessible under /pod.
+Example: apc sqlplus @/pod/services/db/config.sql
 """
