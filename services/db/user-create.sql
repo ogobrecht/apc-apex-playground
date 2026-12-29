@@ -139,11 +139,16 @@ begin
             commit;
         end if;
     end if;
-    dbms_output.put_line('Database rights for ' || :provision_user);
 end;
 /
 
 set heading off feedback off
+
+begin
+    dbms_output.put_line(null);
+    dbms_output.put_line('~~~ REPORT ' || :provision_user || ' DATABASE USER RIGHTS ~~~');
+end;
+/
 
 prompt
 prompt ~~~ Roles ~~~
