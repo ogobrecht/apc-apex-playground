@@ -17,11 +17,11 @@ prompt ~~~ SET SESSION TO CONTAINER &ORDS_DBSERVICENAME ~~~
 
 @@apex-instance-setup.sql
 
-variable provision_user       varchar2(128)
-variable provision_rest       varchar2(5)
-variable provision_first_name varchar2(255)
-variable provision_last_name  varchar2(255)
-variable provision_email      varchar2(240)
+variable provision_user       varchar2(4000 byte)
+variable provision_rest       varchar2(4000 byte)
+variable provision_first_name varchar2(4000 byte)
+variable provision_last_name  varchar2(4000 byte)
+variable provision_email      varchar2(4000 byte)
 
 begin
     :provision_user       := q'~&DB_USER_NAME~';

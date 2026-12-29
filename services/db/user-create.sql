@@ -1,6 +1,8 @@
 -- Run as SYS in the target container after loading config.sql.
--- Set the provision_user, provision_rest, provision_first_name,
--- provision_last_name and provision_email bind arguments before calling.
+-- Declare provision_user, provision_rest, provision_first_name,
+-- provision_last_name and provision_email as VARCHAR2(4000 BYTE) binds.
+-- Set omitted optional binds to NULL and configure WHENEVER SQLERROR
+-- in the calling session or script.
 
 set serveroutput on size unlimited format wrapped
 
@@ -8,13 +10,25 @@ prompt
 prompt ~~~ PROVISION DATABASE USER, APEX WORKSPACE AND WORKSPACE ADMINISTRATOR ~~~
 
 declare
-    l_username      varchar2(128) := upper(:provision_user);
-    l_rest          varchar2(5)   := coalesce(:provision_rest, 'true');
+    l_username      varchar2(32767) := :provision_user;
+    l_rest          varchar2(32767) := coalesce(:provision_rest, 'true');
+    l_first_name    varchar2(32767) := :provision_first_name;
+    l_last_name     varchar2(32767) := :provision_last_name;
+    l_email         varchar2(32767) := :provision_email;
+    l_ascii_letters constant varchar2(52) := 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
     l_password      varchar2(255) := q'~&DB_USER_PWD~';
     l_system_user   varchar2(1);
     l_workspace_id  number;
     l_schema_count  pls_integer;
     l_is_admin      varchar2(3);
+    l_rest_enabled  pls_integer;
+
+    procedure assert(p_condition in boolean, p_message in varchar2) is
+    begin
+        if not p_condition or p_condition is null then
+            raise_application_error(-20000, p_message);
+        end if;
+    end assert;
 
     procedure grant_optional(p_grant in varchar2) is
     begin
@@ -27,17 +41,20 @@ declare
             end if;
     end grant_optional;
 begin
-    if l_username is null
-       or not regexp_like(l_username, '^[A-Z][A-Z0-9_$#]{0,99}$', 'c')
-    then
-        raise_application_error(-20000, 'Expected an unquoted Oracle username of up to 100 characters.');
-    end if;
-    l_username := sys.dbms_assert.simple_sql_name(l_username);
-    :provision_user := l_username;
+    assert(length(l_username) between 1 and 100
+           and translate(substr(l_username, 1, 1), '!' || l_ascii_letters, '!') is null
+           and translate(l_username, '!' || l_ascii_letters || '0123456789_$#', '!') is null,
+           'Expected an unquoted Oracle username of up to 100 characters.');
+    assert(l_rest in ('true', 'false'), 'REST must be true or false.');
+    assert(coalesce(lengthb(l_first_name), 0) <= 255
+           and coalesce(lengthb(l_last_name), 0) <= 255
+           and coalesce(lengthb(l_email), 0) <= 240,
+           'First and last names can use up to 255 bytes and email up to 240 bytes.');
 
-    if l_rest not in ('true', 'false') then
-        raise_application_error(-20000, 'REST must be true or false.');
-    end if;
+    l_username := sys.dbms_assert.simple_sql_name(upper(l_username));
+    :provision_user := l_username;
+    l_first_name := coalesce(l_first_name, initcap(l_username));
+    l_email := coalesce(l_email, lower(l_username) || '@example.com');
 
     select max(case when oracle_maintained = 'Y' or common = 'YES' then 'Y' else 'N' end)
       into l_system_user
@@ -112,30 +129,25 @@ begin
             p_user_name                    => l_username,
             p_web_password                 => l_password,
             p_developer_privs              => 'ADMIN:CREATE:DATA_LOADER:EDIT:HELP:MONITOR:SQL',
-            p_first_name                   => coalesce(:provision_first_name, initcap(l_username)),
-            p_last_name                    => :provision_last_name,
-            p_email_address                => coalesce(:provision_email, lower(l_username) || '@example.com'),
+            p_first_name                   => l_first_name,
+            p_last_name                    => l_last_name,
+            p_email_address                => l_email,
             p_change_password_on_first_use => 'N' );
     end if;
     apex_util.set_security_group_id(null);
 
     commit;
-end;
-/
 
-declare
-    l_enabled pls_integer;
-begin
-    if coalesce(:provision_rest, 'true') = 'true' then
+    if l_rest = 'true' then
         -- Resolve ORDS lazily and preserve the settings of an enabled schema.
         execute immediate 'select count(*) from ords_metadata.ords_schemas ' ||
                           'where parsing_schema = :username and status = ''ENABLED'''
-           into l_enabled using :provision_user;
-        if l_enabled = 0 then
-            dbms_output.put_line('Enabling REST for ' || :provision_user);
+           into l_rest_enabled using l_username;
+        if l_rest_enabled = 0 then
+            dbms_output.put_line('Enabling REST for ' || l_username);
             -- ORDS_ADMIN uses definer rights, so ORDS need not inherit SYS privileges.
             execute immediate 'begin ords_metadata.ords_admin.enable_schema(p_schema => :username); end;'
-                using :provision_user;
+                using l_username;
             commit;
         end if;
     end if;
