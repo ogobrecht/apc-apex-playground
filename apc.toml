@@ -147,7 +147,7 @@ command = [
 ]
 service = "db"
 description = """
-Open Oracle SQL*Plus as the user playground
+Open Oracle SQL*Plus as the user {{env.db.USER_NAME}}
 
 This command runs in the database container.
 You have no access to files in your current host working directory.
@@ -182,6 +182,12 @@ Example: apc sqlplus @/pod/services/db/config.sql
 [[commands]]
 name = "user-create"
 command = ["bash", "/pod/services/db/user-create.sh"]
-arguments = ["<username>"]
+arguments = ["<username>", "[true|false]", "[first name]", "[last name]", "[email]"]
 service = "db"
-description = "Create a DB user and APEX workspace"
+description = """
+Create a database user, APEX workspace and workspace administrator, and report the user's database rights.
+
+REST is enabled by default. Pass false to skip enabling it.
+The first name defaults to the capitalized username, the last name defaults to empty,
+and the email defaults to the lowercase username followed by @example.com.
+"""
