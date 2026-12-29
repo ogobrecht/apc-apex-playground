@@ -7,7 +7,8 @@
 set serveroutput on size unlimited format wrapped
 
 prompt
-prompt ~~~ PROVISION DATABASE USER, APEX WORKSPACE AND WORKSPACE ADMINISTRATOR ~~~
+prompt ~~~ PROVISION DATABASE USER AND APEX WORKSPACE ~~~
+prompt
 
 declare
     l_username      varchar2(32767) := :provision_user;
@@ -102,6 +103,7 @@ begin
     end if;
 
     if l_system_user is null then
+        sys.dbms_output.put_line('Create user ' || l_username);
         execute immediate 'create user ' || l_username || ' identified by "' ||
                           replace(l_password, '"', '""') || '" default tablespace sysaux';
     end if;
@@ -117,6 +119,7 @@ begin
     end if;
 
     if l_workspace_id is null then
+        sys.dbms_output.put_line('Create APEX workspace');
         apex_instance_admin.add_workspace (
             p_workspace      => l_username,
             p_primary_schema => l_username );
@@ -144,7 +147,7 @@ begin
                           'where parsing_schema = :username and status = ''ENABLED'''
            into l_rest_enabled using l_username;
         if l_rest_enabled = 0 then
-            dbms_output.put_line('Enabling REST for ' || l_username);
+            sys.dbms_output.put_line('Enable REST');
             -- ORDS_ADMIN uses definer rights, so ORDS need not inherit SYS privileges.
             execute immediate 'begin ords_metadata.ords_admin.enable_schema(p_schema => :username); end;'
                 using l_username;
@@ -157,8 +160,8 @@ end;
 set heading off feedback off
 
 begin
-    dbms_output.put_line(null);
-    dbms_output.put_line('~~~ REPORT ' || :provision_user || ' DATABASE USER RIGHTS ~~~');
+    sys.dbms_output.put_line(null);
+    sys.dbms_output.put_line('~~~ REPORT DATABASE USER RIGHTS FOR ' || :provision_user || ' ~~~');
 end;
 /
 
