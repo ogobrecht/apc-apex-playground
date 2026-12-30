@@ -1,5 +1,6 @@
 #!/bin/sh
 
+# Oracle sources startup hooks. Keep shell options, traps and exits local.
 (
   set -e
   config_json=/pod/.apc/config.json

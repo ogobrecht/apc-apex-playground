@@ -103,7 +103,7 @@ begin
         p_value     => l_no_proxy_domains );
     apex_instance_admin.set_parameter (
         p_parameter => 'WALLET_PATH',
-        p_value     => 'file:/workdir/certificates/wallet' );
+        p_value     => 'file:/pod/certificates/wallet' );
     apex_instance_admin.set_parameter (
         p_parameter => 'WALLET_PWD',
         p_value     => l_wallet_pwd );

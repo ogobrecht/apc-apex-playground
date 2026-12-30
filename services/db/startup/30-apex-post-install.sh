@@ -1,5 +1,6 @@
 #!/bin/sh
 
+# Oracle sources startup hooks. Keep shell options, traps and exits local.
 (
   sql_dir=/pod/services/db
   sql_file=$sql_dir/apex-post-install.sql
