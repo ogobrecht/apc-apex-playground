@@ -18,14 +18,12 @@ prompt ~~~ SET SESSION TO CONTAINER &ORDS_DBSERVICENAME ~~~
 @@apex-instance-setup.sql
 
 variable provision_user       varchar2(4000 byte)
-variable provision_rest       varchar2(4000 byte)
 variable provision_first_name varchar2(4000 byte)
 variable provision_last_name  varchar2(4000 byte)
 variable provision_email      varchar2(4000 byte)
 
 begin
     :provision_user       := q'~&DB_USER_NAME~';
-    :provision_rest       := 'true';
     :provision_first_name := 'APEX';
     :provision_last_name  := initcap(:provision_user);
     :provision_email      := 'apex.' || lower(:provision_user) || '@example.com';

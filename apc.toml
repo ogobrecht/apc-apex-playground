@@ -182,12 +182,12 @@ Example: apc sqlplus @/pod/services/db/config.sql
 [[commands]]
 name = "user-create"
 command = ["bash", "/pod/services/db/user-create.sh"]
-arguments = ["<username>", "[true|false]", "[first name]", "[last name]", "[email]"]
+arguments = ["<username>", "[first name]", "[last name]", "[email]"]
 service = "db"
 description = """
 Create DB schema and APEX workspace
 
-REST is enabled by default. Pass false to skip enabling it.
-The first name defaults to the capitalized username, the last name defaults to empty,
-and the email defaults to the lowercase username followed by @example.com.
+The first name defaults to the capitalized username, the last name defaults to
+empty, and the email defaults to the lowercase username followed by @example.com.
+The user is REST enabled by default.
 """

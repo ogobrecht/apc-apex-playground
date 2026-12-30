@@ -2,10 +2,10 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: apc user-create <username> [true|false] [first name] [last name] [email]\n' >&2
+    printf 'Usage: apc user-create <username> [first name] [last name] [email]\n' >&2
 }
 
-if (( $# < 1 || $# > 5 )); then
+if (( $# < 1 || $# > 4 )); then
     usage
     exit 1
 fi
@@ -37,10 +37,9 @@ bind_arg() {
 }
 
 user_bind=$(bind_arg provision_user "$1")
-rest_bind=$(bind_arg provision_rest "${2-}")
-first_bind=$(bind_arg provision_first_name "${3-}")
-last_bind=$(bind_arg provision_last_name "${4-}")
-email_bind=$(bind_arg provision_email "${5-}")
+first_bind=$(bind_arg provision_first_name "${2-}")
+last_bind=$(bind_arg provision_last_name "${3-}")
+email_bind=$(bind_arg provision_email "${4-}")
 
 NLS_LANG=.AL32UTF8 exec sqlplus -s -L / as sysdba <<SQL
 set echo off verify off
@@ -52,14 +51,12 @@ whenever oserror  exit failure rollback
 @"$sql_dir/set-container.sql"
 
 variable provision_user       varchar2(4000 byte)
-variable provision_rest       varchar2(4000 byte)
 variable provision_first_name varchar2(4000 byte)
 variable provision_last_name  varchar2(4000 byte)
 variable provision_email      varchar2(4000 byte)
 
 begin
 $user_bind
-$rest_bind
 $first_bind
 $last_bind
 $email_bind

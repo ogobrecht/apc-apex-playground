@@ -1,5 +1,5 @@
 -- Run as SYS in the target container after loading config.sql.
--- Declare provision_user, provision_rest, provision_first_name,
+-- Declare provision_user, provision_first_name,
 -- provision_last_name and provision_email as VARCHAR2(4000 BYTE) binds.
 -- Set omitted optional binds to NULL and configure WHENEVER SQLERROR
 -- in the calling session or script.
@@ -12,7 +12,6 @@ prompt
 
 declare
     l_username      varchar2(32767) := :provision_user;
-    l_rest          varchar2(32767) := coalesce(:provision_rest, 'true');
     l_first_name    varchar2(32767) := :provision_first_name;
     l_last_name     varchar2(32767) := :provision_last_name;
     l_email         varchar2(32767) := :provision_email;
@@ -46,7 +45,6 @@ begin
            and translate(substr(l_username, 1, 1), '!' || l_ascii_letters, '!') is null
            and translate(l_username, '!' || l_ascii_letters || '0123456789_$#', '!') is null,
            'Expected an unquoted Oracle username of up to 100 characters.');
-    assert(l_rest in ('true', 'false'), 'REST must be true or false.');
     assert(coalesce(lengthb(l_first_name), 0) <= 255
            and coalesce(lengthb(l_last_name), 0) <= 255
            and coalesce(lengthb(l_email), 0) <= 240,
@@ -103,7 +101,7 @@ begin
     end if;
 
     if l_system_user is null then
-        sys.dbms_output.put_line('Create user ' || l_username);
+        sys.dbms_output.put_line('Create user/schema ' || l_username);
         execute immediate 'create user ' || l_username || ' identified by "' ||
                           replace(l_password, '"', '""') || '" default tablespace sysaux';
     end if;
@@ -119,7 +117,7 @@ begin
     end if;
 
     if l_workspace_id is null then
-        sys.dbms_output.put_line('Create APEX workspace');
+        sys.dbms_output.put_line('Create APEX workspace ' || l_username);
         apex_instance_admin.add_workspace (
             p_workspace      => l_username,
             p_primary_schema => l_username );
@@ -141,18 +139,16 @@ begin
 
     commit;
 
-    if l_rest = 'true' then
-        -- Resolve ORDS lazily and preserve the settings of an enabled schema.
-        execute immediate 'select count(*) from ords_metadata.ords_schemas ' ||
-                          'where parsing_schema = :username and status = ''ENABLED'''
-           into l_rest_enabled using l_username;
-        if l_rest_enabled = 0 then
-            sys.dbms_output.put_line('Enable REST');
-            -- ORDS_ADMIN uses definer rights, so ORDS need not inherit SYS privileges.
-            execute immediate 'begin ords_metadata.ords_admin.enable_schema(p_schema => :username); end;'
-                using l_username;
-            commit;
-        end if;
+    -- Preserve the ORDS settings of an already enabled schema.
+    execute immediate 'select count(*) from ords_metadata.ords_schemas ' ||
+                      'where parsing_schema = :username and status = ''ENABLED'''
+       into l_rest_enabled using l_username;
+    if l_rest_enabled = 0 then
+        sys.dbms_output.put_line('Enable REST on schema ' || l_username);
+        -- ORDS_ADMIN uses definer rights, so ORDS need not inherit SYS privileges.
+        execute immediate 'begin ords_metadata.ords_admin.enable_schema(p_schema => :username); end;'
+            using l_username;
+        commit;
     end if;
 end;
 /
