@@ -60,9 +60,8 @@ begin
       from dba_users
      where username = l_username;
 
-    if l_system_user = 'Y' then
-        raise_application_error(-20000, 'Cannot provision Oracle-maintained or common user ' || l_username);
-    end if;
+    assert(l_system_user is null or l_system_user <> 'Y',
+           'Cannot provision Oracle-maintained or common user ' || l_username);
 
     begin
         l_workspace_id := apex_util.find_security_group_id(p_workspace => l_username);
@@ -81,9 +80,8 @@ begin
            and schema = l_username
            and first_schema_provisioned = l_username;
 
-        if l_schema_count = 0 then
-            raise_application_error(-20000, 'Conflicting primary schema for APEX workspace ' || l_username);
-        end if;
+        assert(l_schema_count > 0,
+               'Conflicting primary schema for APEX workspace ' || l_username);
 
         select max(is_admin)
           into l_is_admin
@@ -91,14 +89,12 @@ begin
          where workspace_id = l_workspace_id
            and user_name = l_username;
 
-        if l_is_admin = 'No' then
-            raise_application_error(-20000, 'Existing APEX account lacks workspace administrator rights: ' || l_username);
-        end if;
+        assert(l_is_admin is null or l_is_admin <> 'No',
+               'Existing APEX account lacks workspace administrator rights: ' || l_username);
     end if;
 
-    if l_password is null and (l_system_user is null or l_is_admin is null) then
-        raise_application_error(-20000, 'DB_USER_PWD is required to create a database or APEX account.');
-    end if;
+    assert(l_password is not null or (l_system_user is not null and l_is_admin is not null),
+           'DB_USER_PWD is required to create a database or APEX account.');
 
     if l_system_user is null then
         sys.dbms_output.put_line('Create user/schema ' || l_username);
