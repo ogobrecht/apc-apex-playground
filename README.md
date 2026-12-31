@@ -80,6 +80,16 @@ Open [APEX App Builder](https://localhost:8443/ords/apex) and enter these defaul
 
 For instance settings, open [APEX Administration Services](https://localhost:8443/ords/apex_admin) and sign in as `admin` with password `apex`.
 
+## Test email with MailDev
+
+The playground includes MailDev, and APEX is preconfigured to send email through it. Send an email from your APEX app, then open the [MailDev web inbox](http://localhost:1080) to view it.
+
+## Single sign-on with Dex and GLAuth
+
+The playground includes Dex as an OpenID Connect (OIDC) provider for testing single sign-on. Dex authenticates users against GLAuth, an LDAP directory preloaded with users and groups from the APEX **HR Data** sample data set. See the [Dex discovery document](https://localhost:1082/dex/.well-known/openid-configuration) for its OIDC endpoints.
+
+A sample APEX app that demonstrates signing in with Dex is planned.
+
 ## Day-to-day commands
 
 | Command | What it does |
