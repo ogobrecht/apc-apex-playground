@@ -2,6 +2,11 @@
 
 Get a local Oracle APEX development instance running in minutes with [Podman](https://podman.io/) and [APC](https://github.com/ogobrecht/apc). The playground starts Oracle AI Database Free and Oracle REST Data Services (ORDS) and creates an APEX workspace ready for App Builder.
 
+> [!WARNING]
+> **Use APEX Playground only for local development. Never deploy it to production.**
+>
+> The project stores default credentials in plaintext in [`apc.toml`](apc.toml). Keep it on a trusted machine and network.
+
 ## Quickstart
 
 ### 1. Install Podman and APC
@@ -73,7 +78,7 @@ Open [APEX App Builder](https://localhost:8443/ords/apex) and enter these defaul
 | Username | `playground` |
 | Password | `apex` |
 
-For instance settings, open [APEX Administration Services](https://localhost:8443/ords/apex_admin) and sign in as `admin` with password `apex`. The playground uses default credentials for local development. Keep it on a trusted machine and network.
+For instance settings, open [APEX Administration Services](https://localhost:8443/ords/apex_admin) and sign in as `admin` with password `apex`.
 
 ## Day-to-day commands
 
@@ -85,4 +90,4 @@ For instance settings, open [APEX Administration Services](https://localhost:844
 | `apc sql` | Open SQLcl as the `PLAYGROUND` database user. |
 | `apc user-create myapp` | Create a database schema and APEX workspace named `MYAPP` and enable REST for the schema. |
 
-Project settings and default credentials are in [`apc.toml`](apc.toml).
+Define your own custom commands by adding `[[commands]]` entries to [`apc.toml`](apc.toml). Run them with `apc <command-name>`.
