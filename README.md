@@ -1,1 +1,88 @@
-# apc-apex-playground (work in progress)
+# APEX Playground
+
+Get a local Oracle APEX development instance running in minutes with [Podman](https://podman.io/) and [APC](https://github.com/ogobrecht/apc). The playground starts Oracle AI Database Free and Oracle REST Data Services (ORDS) and creates an APEX workspace ready for App Builder.
+
+## Quickstart
+
+### 1. Install Podman and APC
+
+Install Git and [Podman for your operating system](https://podman.io/getting-started/installation). On macOS and Windows, run `podman machine init` once if you don't already have a machine. Run `podman machine start` whenever the machine is stopped.
+
+```sh
+podman machine init
+podman machine start
+```
+
+Install APC with Homebrew on macOS or Linux.
+
+```sh
+brew install ogobrecht/tap/apc
+```
+
+Or install with npm on macOS, Linux, or Windows using Node.js 22 or later. Keep npm optional dependencies enabled.
+
+```sh
+npm install -g @ogobrecht/apc
+```
+
+If you prefer to build from source, clone [the APC repository](https://github.com/ogobrecht/apc) and run `go install ./cmd/apc` from that checkout with Go 1.26 or later. APC's native Windows workflows are still awaiting manual verification.
+
+### 2. Start the playground
+
+```sh
+git clone https://github.com/ogobrecht/apc-apex-playground.git
+cd apc-apex-playground
+apc start
+```
+
+The first run downloads the container images and APEX, generates local HTTPS certificates, and initializes the database and workspace. Downloads and database setup can take several minutes. Follow the database log until you see `DONE: APEX POST INSTALL`. Press Ctrl+C to stop following the log.
+
+```sh
+apc logs -f db
+```
+
+### 3. Trust the local HTTPS certificate
+
+Import the generated public certificate `certificates/root-ca.crt` on the machine where you use your browser. Run the command for your OS from the playground directory.
+
+**macOS**
+
+```sh
+/usr/bin/security add-trusted-cert -r trustRoot -p ssl -k "$HOME/Library/Keychains/login.keychain-db" certificates/root-ca.crt
+```
+
+**Windows (PowerShell)**
+
+```powershell
+certutil.exe -user -addstore Root ".\certificates\root-ca.crt"
+```
+
+**Linux**
+
+In Firefox, open **Settings → Privacy & Security → View Certificates → Authorities → Import**, select `certificates/root-ca.crt`, and trust it to identify websites. For Chrome, Edge, or help with certificate trust, see [APC's local HTTPS guide](https://github.com/ogobrecht/apc/blob/main/docs/certificate-trust.md).
+
+Restart your browser after importing the certificate. Keep `certificates/root-ca.key` private.
+
+### 4. Sign in to APEX
+
+Open [APEX App Builder](https://localhost:8443/ords/apex) and enter these defaults.
+
+| Field | Value |
+| --- | --- |
+| Workspace | `playground` |
+| Username | `playground` |
+| Password | `apex` |
+
+For instance settings, open [APEX Administration Services](https://localhost:8443/ords/apex_admin) and sign in as `admin` with password `apex`. The playground uses default credentials for local development. Keep it on a trusted machine and network.
+
+## Day-to-day commands
+
+| Command | What it does |
+| --- | --- |
+| `apc start` | Start or resume the playground. |
+| `apc stop` | Stop the playground and keep your database and apps. |
+| `apc logs -f db ords` | Follow database and ORDS logs. |
+| `apc sql` | Open SQLcl as the `PLAYGROUND` database user. |
+| `apc user-create myapp` | Create a database schema and APEX workspace named `MYAPP` and enable REST for the schema. |
+
+Project settings and default credentials are in [`apc.toml`](apc.toml).
